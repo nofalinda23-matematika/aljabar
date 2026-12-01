@@ -66,6 +66,7 @@
             justify-content: center;
             gap: 10px;
             margin-bottom: 24px;
+            flex-wrap: wrap;
         }
 
         .tab-btn {
@@ -272,6 +273,7 @@
             align-items: center;
             gap: 10px;
             margin-top: 10px;
+            flex-wrap: wrap;
         }
 
         .score-board {
@@ -321,27 +323,23 @@
 
     <!-- Navigasi Mode -->
     <div class="tabs">
-        <button class="tab-btn active" onclick="switchMode('explore')">🔍 Mode Eksplorasi Bebas</button>
-        <button class="tab-btn" onclick="switchMode('quiz')">🎯 Mode Latihan Soal</button>
+        <button class="tab-btn active" id="tab-explore" onclick="switchMode('explore')">🔍 Mode Eksplorasi Bebas</button>
+        <button class="tab-btn" id="tab-quiz" onclick="switchMode('quiz')">🎯 Mode Latihan Soal</button>
     </div>
 
     <!-- Panel Mode Eksplorasi -->
-    <div id="explorePanel" class="control-panel">
+    <div class="control-panel" id="explore-panel">
         <div class="equation-builder">
             <div class="num-input-group">
                 <label for="numA">Bilangan Pertama (a)</label>
-                <input type="number" id="numA" value="-4" min="-15" max="15">
+                <input type="number" id="numA" value="-3" min="-10" max="10">
             </div>
-
             <span>+</span>
-
             <div class="num-input-group">
                 <label for="numB">Bilangan Kedua (b)</label>
-                <input type="number" id="numB" value="7" min="-15" max="15">
+                <input type="number" id="numB" value="7" min="-10" max="10">
             </div>
-
             <span>=</span>
-
             <div class="num-input-group">
                 <label>Hasil</label>
                 <div class="result-box" id="resultDisplay">?</div>
@@ -350,402 +348,295 @@
 
         <div class="btn-group">
             <button class="btn btn-play" onclick="startAnimation()">▶ Jalankan Animasi</button>
-            <button class="btn btn-random" onclick="randomizeNumbers()">🎲 Acak Bilangan</button>
-            <button class="btn btn-reset" onclick="resetSimulation()">↺ Reset ke 0</button>
+            <button class="btn btn-random" onclick="randomExample()">🎲 Acak Angka</button>
+            <button class="btn btn-reset" onclick="resetCanvas()">↺ Reset</button>
         </div>
     </div>
 
-    <!-- Panel Mode Latihan -->
-    <div id="quizPanel" class="quiz-panel">
-        <div class="score-board">Skor Benar: <span id="scoreVal">0</span> | Soal Dijawab: <span id="totalVal">0</span></div>
-        <div class="quiz-question" id="quizQuestionText">-5 + 8 = ?</div>
+    <!-- Panel Mode Latihan Soal -->
+    <div class="quiz-panel" id="quiz-panel">
+        <div class="score-board">Skor Benar: <span id="scoreVal">0</span> / <span id="totalVal">0</span></div>
+        <div class="quiz-question" id="quizQuestion">-4 + 6 = ?</div>
         <div class="quiz-controls">
-            <input type="number" id="quizAnswerInput" placeholder="?" min="-30" max="30">
-            <button class="btn btn-play" onclick="checkQuizAnswer()">✔ Cek & Lihat Animasi</button>
-            <button class="btn btn-random" onclick="generateQuiz()">Soal Berikutnya ➔</button>
+            <input type="number" id="quizAnswer" placeholder="?" min="-25" max="25">
+            <button class="btn btn-play" onclick="checkQuizAnswer()">✔ Cek Jawaban</button>
+            <button class="btn btn-random" onclick="generateQuiz()">➡ Soal Berikutnya</button>
         </div>
     </div>
 
-    <!-- Kanvas Garis Bilangan -->
+    <!-- Area Garis Bilangan -->
     <div class="canvas-wrapper">
-        <canvas id="numberLineCanvas" width="880" height="250"></canvas>
-    </div>
+Gunakan kode dengan hati-hati.
+Masukkan bilangan pertama dan kedua (antara -10 sampai 10), lalu klik ▶ Jalankan Animasi untuk melihat pergerakan di garis bilangan!
+📍 Titik Awal (0)
+Semua perjalanan selalu dimulai dari titik nol (0) pada garis bilangan.
 
-    <!-- Penjelasan Langkah Demi Langkah -->
-    <div class="explanation-box" id="explanationText">
-        Masukkan <strong>Bilangan Pertama (a)</strong> dan <strong>Bilangan Kedua (b)</strong> pada kolom di atas (rentang -15 sampai 15), lalu klik <strong>"Jalankan Animasi"</strong> untuk melihat pergerakan pada garis bilangan.
-    </div>
 
-    <!-- Panduan Konsep -->
-    <div class="rules-grid">
-        <div class="rule-card">
-            <strong style="color: var(--neutral);">📍 Titik Awal (0)</strong>
-            Karakter selalu mulai berdiri di titik <b>0</b> menghadap ke kanan.
-        </div>
-        <div class="rule-card">
-            <strong style="color: var(--positive);">➡️ Bilangan Positif (+)</strong>
-            Bergerak <b>MAJU (ke kanan)</b> sebanyak nilai bilangan tersebut.
-        </div>
-        <div class="rule-card">
-            <strong style="color: var(--negative);">⬅️ Bilangan Negatif (-)</strong>
-            Bergerak <b>MUNDUR (ke kiri)</b> sebanyak nilai bilangan tersebut.
-        </div>
-    </div>
-</div>
+➡ Bilangan Positif (+)
+Bergerak melangkah ke arah KANAN sesuai nilai angkanya.
 
-<footer>
-    Media Pembelajaran Matematika SMP • Dikembangkan untuk Pembelajaran Interaktif di Kelas
-</footer>
 
-<script>
-    const canvas = document.getElementById('numberLineCanvas');
-    const ctx = canvas.getContext('2d');
+⬅ Bilangan Negatif (-)
+Bergerak melangkah ke arah KIRI sesuai nilai angkanya.
 
-    // Rentang garis bilangan
-    const MIN_VAL = -15;
-    const MAX_VAL = 15;
-    const RANGE = MAX_VAL - MIN_VAL;
+Media Interaktif Matematika SMP • Eksplorasi Garis Bilangan Bulat
 
-    // State animasi
-    let currentPos = 0;
-    let animationId = null;
-    let arcs = []; // Menyimpan lintasan panah {from, to, color, level, label}
-    let currentMode = 'explore';
+const canvas = document.getElementById('numberLineCanvas');
+const ctx = canvas.getContext('2d');
+const explanationBox = document.getElementById('explanationBox');
+const resultDisplay = document.getElementById('resultDisplay');
+const MIN_NUM = -15;
+const MAX_NUM = 15;
+let animId = null;
+// Variabel Kuis
+let quizA = -4;
+let quizB = 6;
+let score = 0;
+let totalQuestions = 0;
+let quizAnswered = false;
+function getX(val) {
+const padding = 45;
+const usableWidth = canvas.width - padding * 2;
+const step = usableWidth / (MAX_NUM - MIN_NUM);
+return padding + (val - MIN_NUM) * step;
+}
+function drawBaseLine() {
+ctx.clearRect(0, 0, canvas.width, canvas.height);
+const y = 175;
+// Garis utama
+ctx.beginPath();
+ctx.moveTo(20, y);
+ctx.lineTo(canvas.width - 20, y);
+ctx.strokeStyle = '#334155';
+ctx.lineWidth = 3;
+ctx.stroke();
+// Panah ujung kiri & kanan
+ctx.fillStyle = '#334155';
+ctx.beginPath();
+ctx.moveTo(15, y);
+ctx.lineTo(27, y - 6);
+ctx.lineTo(27, y + 6);
+ctx.fill();
+ctx.beginPath();
+ctx.moveTo(canvas.width - 15, y);
+ctx.lineTo(canvas.width - 27, y - 6);
+ctx.lineTo(canvas.width - 27, y + 6);
+ctx.fill();
+// Skala angka
+ctx.textAlign = 'center';
+for (let i = MIN_NUM; i <= MAX_NUM; i++) {
+const x = getX(i);
+ctx.beginPath();
+ctx.moveTo(x, y - (i === 0 ? 12 : 7));
+ctx.lineTo(x, y + (i === 0 ? 12 : 7));
+ctx.strokeStyle = i === 0 ? '#2563eb' : '#64748b';
+ctx.lineWidth = i === 0 ? 3 : 1.5;
+ctx.stroke();
+ctx.font = i === 0 ? 'bold 15px sans-serif' : '13px sans-serif';
+ctx.fillStyle = i < 0 ? '#dc2626' : (i > 0 ? '#16a34a' : '#2563eb');
+ctx.fillText(i, x, y + 28);
+}
+}
+function drawArrow(fromVal, toVal, yLevel, color, label, progress = 1) {
+if (fromVal === toVal) return;
+const startX = getX(fromVal);
+const targetX = getX(toVal);
+const currentX = startX + (targetX - startX) * progress;
+ctx.beginPath();
+ctx.moveTo(startX, yLevel);
+ctx.lineTo(currentX, yLevel);
+ctx.strokeStyle = color;
+ctx.lineWidth = 4;
+ctx.stroke();
+// Garis putus-putus vertikal penanda posisi
+ctx.save();
+ctx.setLineDash([4, 4]);
+ctx.beginPath();
+ctx.moveTo(startX, yLevel);
+ctx.lineTo(startX, 175);
+ctx.strokeStyle = '#94a3b8';
+ctx.lineWidth = 1.5;
+ctx.stroke();
+ctx.restore();
+// Kepala panah
+const dir = toVal > fromVal ? 1 : -1;
+ctx.fillStyle = color;
+ctx.beginPath();
+ctx.moveTo(currentX, yLevel);
+ctx.lineTo(currentX - dir * 10, yLevel - 6);
+ctx.lineTo(currentX - dir * 10, yLevel + 6);
+ctx.fill();
+// Label angka di atas panah
+if (progress > 0.3) {
+ctx.font = 'bold 14px sans-serif';
+ctx.fillStyle = color;
+ctx.textAlign = 'center';
+ctx.fillText(label, (startX + currentX) / 2, yLevel - 10);
+}
+}
+function drawMarker(val, color) {
+const x = getX(val);
+const y = 175;
+ctx.beginPath();
+ctx.arc(x, y, 7, 0, Math.PI * 2);
+ctx.fillStyle = color;
+ctx.fill();
+ctx.strokeStyle = '#ffffff';
+ctx.lineWidth = 2;
+ctx.stroke();
+}
+function formatNumText(n) {
+return n < 0 ? (${n}) : ${n};
+}
+function animateOperation(a, b, callback) {
+if (animId) cancelAnimationFrame(animId);
+const sum = a + b;
+let step = 1;
+let progress = 0;
+const speed = 0.025;
+const colorA = a >= 0 ? '#16a34a' : '#dc2626';
+const colorB = b >= 0 ? '#16a34a' : '#dc2626';
+const dirTextA = a > 0 ? ke <strong>KANAN</strong> sejauh ${a} langkah : (a < 0 ? ke <strong>KIRI</strong> sejauh ${Math.abs(a)} langkah : diam di titik 0);
+const dirTextB = b > 0 ? ke <strong>KANAN</strong> sejauh ${b} langkah : (b < 0 ? ke <strong>KIRI</strong> sejauh ${Math.abs(b)} langkah : diam di posisi ${a});
+explanationBox.innerHTML = <strong>Langkah 1:</strong> Mulai dari <strong>0</strong>, bilangan pertama adalah <span class="${a >= 0 ? 'badge-pos' : 'badge-neg'}">${a}</span>, maka bergerak ${dirTextA}.;
+function frame() {
+drawBaseLine();
+drawMarker(0, '#2563eb');
+if (step === 1) {
+progress += speed;
+if (progress >= 1 || a === 0) {
+progress = 1;
+drawArrow(0, a, 120, colorA, (a > 0 ? +${a} : ${a}), 1);
+drawMarker(a, colorA);
+step = 2;
+progress = 0;
+explanationBox.innerHTML += <br><strong>Langkah 2:</strong> Dari titik <strong>${a}</strong>, ditambah <span class="${b >= 0 ? 'badge-pos' : 'badge-neg'}">${formatNumText(b)}</span>, maka lanjut bergerak ${dirTextB}.;
+} else {
+drawArrow(0, a, 120, colorA, (a > 0 ? +${a} : ${a}), progress);
+}
+animId = requestAnimationFrame(frame);
+} else if (step === 2) {
+drawArrow(0, a, 120, colorA, (a > 0 ? +${a} : ${a}), 1);
+drawMarker(a, colorA);
+progress += speed;
+if (progress >= 1 || b === 0) {
+progress = 1;
+drawArrow(a, sum, 70, colorB, (b > 0 ? +${b} : ${b}), 1);
+drawMarker(sum, '#2563eb');
+explanationBox.innerHTML += <br><strong>Hasil Akhir:</strong> Posisi berhenti tepat di angka <strong>${sum}</strong>. Jadi, <strong>${a} + ${formatNumText(b)} = ${sum}</strong>.;
+if (callback) callback(sum);
+} else {
+drawArrow(a, sum, 70, colorB, (b > 0 ? +${b} : ${b}), progress);
+animId = requestAnimationFrame(frame);
+}
+}
+}
+animId = requestAnimationFrame(frame);
+}
+function startAnimation() {
+let a = parseInt(document.getElementById('numA').value);
+let b = parseInt(document.getElementById('numB').value);
+if (isNaN(a) || isNaN(b)) {
+alert('Masukkan angka yang valid terlebih dahulu!');
+return;
+}
+if (a < -10 || a > 10 || b < -10 || b > 10) {
+alert('Gunakan bilangan antara -10 sampai 10 agar muat di garis bilangan.');
+return;
+}
+resultDisplay.textContent = '?';
+animateOperation(a, b, (sum) => {
+resultDisplay.textContent = sum;
+});
+}
+function randomExample() {
+let a = Math.floor(Math.random() * 17) - 8; // -8 s.d. 8
+let b = Math.floor(Math.random() * 15) - 7; // -7 s.d. 7
+if (a === 0) a = 3;
+if (b === 0) b = -5;
+document.getElementById('numA').value = a;
+document.getElementById('numB').value = b;
+startAnimation();
+}
+function resetCanvas() {
+if (animId) cancelAnimationFrame(animId);
+drawBaseLine();
+drawMarker(0, '#2563eb');
+resultDisplay.textContent = '?';
+explanationBox.innerHTML = 'Garis bilangan telah di-reset. Silakan ubah angka lalu klik ▶ Jalankan Animasi.';
+}
+// Mode Switching
+function switchMode(mode) {
+if (animId) cancelAnimationFrame(animId);
+drawBaseLine();
+drawMarker(0, '#2563eb');
+const explorePanel = document.getElementById('explore-panel');
+const quizPanel = document.getElementById('quiz-panel');
+const tabExplore = document.getElementById('tab-explore');
+const tabQuiz = document.getElementById('tab-quiz');
+if (mode === 'explore') {
+explorePanel.style.display = 'flex';
+quizPanel.style.display = 'none';
+tabExplore.classList.add('active');
+tabQuiz.classList.remove('active');
+resetCanvas();
+} else {
+explorePanel.style.display = 'none';
+quizPanel.style.display = 'block';
+tabExplore.classList.remove('active');
+tabQuiz.classList.add('active');
+generateQuiz();
+}
+}
+// Quiz Logic
+function generateQuiz() {
+if (animId) cancelAnimationFrame(animId);
+drawBaseLine();
+drawMarker(0, '#2563eb');
+quizAnswered = false;
+quizA = Math.floor(Math.random() * 17) - 8;
+quizB = Math.floor(Math.random() * 15) - 7;
+if (quizA === 0) quizA = -3;
+if (quizB === 0) quizB = 5;
+document.getElementById('quizQuestion').textContent = ${quizA} + ${formatNumText(quizB)} = ?;
+const inputAns = document.getElementById('quizAnswer');
+inputAns.value = '';
+inputAns.focus();
+explanationBox.innerHTML = 'Hitung hasil penjumlahan di atas, ketik jawabanmu, lalu klik ✔ Cek Jawaban untuk melihat pembuktian animasinya!';
+}
+function checkQuizAnswer() {
+const userAns = parseInt(document.getElementById('quizAnswer').value);
+if (isNaN(userAns)) {
+alert('Ketik jawaban angkanya terlebih dahulu!');
+return;
+}
+const correctAns = quizA + quizB;
+if (!quizAnswered) {
+totalQuestions++;
+if (userAns === correctAns) score++;
+document.getElementById('scoreVal').textContent = score;
+document.getElementById('totalVal').textContent = totalQuestions;
+quizAnswered = true;
+}
+animateOperation(quizA, quizB, () => {
+if (userAns === correctAns) {
+explanationBox.innerHTML = <span class="badge-pos">🎉 BENAR!</span> Jawabanmu <strong>${userAns}</strong> tepat sekali!<br> + explanationBox.innerHTML;
+} else {
+explanationBox.innerHTML = <span class="badge-neg">❌ KURANG TEPAT</span> Jawabanmu ${userAns}, seharusnya <strong>${correctAns}</strong>.<br> + explanationBox.innerHTML;
+}
+});
+}
+// Inisialisasi awal saat halaman dibuka
+drawBaseLine();
+drawMarker(0, '#2563eb');
 
-    // State Quiz
-    let quizA = -5;
-    let quizB = 8;
-    let score = 0;
-    let totalAnswered = 0;
-    let quizAnswered = false;
+### Cara Cepat Memasangnya:
+1. Buka file `index.html` di repositori GitHub Anda, lalu klik ikon **pensil** (*Edit this file*).
+2. Tekan **Ctrl + A** lalu **Delete** untuk menghapus seluruh kode *Daftar Nilai Online* yang lama.
+3. Tempel (**Ctrl + V**) kode di atas.
+4. Klik tombol hijau **Commit changes...** > **Commit changes**.
+5. Tunggu sekitar 1 menit, lalu buka `https://nofalinda23-matematika.github.io/aljabar/?v=4` untuk langsung melihat media pembelajaran bilangan bulatnya.
 
-    function valToX(val) {
-        const padding = 45;
-        const usableWidth = canvas.width - padding * 2;
-        return padding + ((val - MIN_VAL) / RANGE) * usableWidth;
-    }
-
-    function drawScene() {
-        ctx.clearRect(0, 0, canvas.width, canvas.height);
-        const lineY = 185;
-
-        // 1. Gambar Garis Utama
-        ctx.beginPath();
-        ctx.moveTo(20, lineY);
-        ctx.lineTo(canvas.width - 20, lineY);
-        ctx.strokeStyle = '#334155';
-        ctx.lineWidth = 3;
-        ctx.stroke();
-
-        // Panah ujung kiri & kanan garis bilangan
-        drawArrowHead(20, lineY, Math.PI, '#334155');
-        drawArrowHead(canvas.width - 20, lineY, 0, '#334155');
-
-        // 2. Gambar Skala Angka (-15 s.d. 15)
-        for (let i = MIN_VAL; i <= MAX_VAL; i++) {
-            const x = valToX(i);
-            ctx.beginPath();
-            ctx.moveTo(x, lineY - (i === 0 ? 12 : 7));
-            ctx.lineTo(x, lineY + (i === 0 ? 12 : 7));
-            ctx.strokeStyle = i === 0 ? '#1d4ed8' : '#64748b';
-            ctx.lineWidth = i === 0 ? 3 : 1.5;
-            ctx.stroke();
-
-            ctx.font = i === 0 ? 'bold 15px sans-serif' : '13px sans-serif';
-            ctx.fillStyle = i < 0 ? '#dc2626' : (i > 0 ? '#16a34a' : '#1d4ed8');
-            ctx.textAlign = 'center';
-            ctx.fillText(i.toString(), x, lineY + 28);
-        }
-
-        // 3. Gambar Lintasan Busur Panah (Langkah 1 & Langkah 2)
-        arcs.forEach(arc => {
-            drawArcArrow(arc.from, arc.to, arc.color, arc.level, arc.label);
-        });
-
-        // 4. Gambar Penanda / Karakter pada posisi currentPos
-        drawCharacter(currentPos, lineY);
-    }
-
-    function drawArrowHead(x, y, angle, color) {
-        const size = 9;
-        ctx.save();
-        ctx.translate(x, y);
-        ctx.rotate(angle);
-        ctx.beginPath();
-        ctx.moveTo(0, 0);
-        ctx.lineTo(-size, -size / 1.8);
-        ctx.lineTo(-size, size / 1.8);
-        ctx.closePath();
-        ctx.fillStyle = color;
-        ctx.fill();
-        ctx.restore();
-    }
-
-    function drawArcArrow(fromVal, toVal, color, level, label) {
-        if (fromVal === toVal) return;
-        const lineY = 185;
-        const x1 = valToX(fromVal);
-        const x2 = valToX(toVal);
-        const midX = (x1 + x2) / 2;
-        const arcHeight = level === 1 ? 45 : 85;
-        const controlY = lineY - arcHeight;
-
-        ctx.save();
-        ctx.beginPath();
-        ctx.setLineDash([6, 4]);
-        ctx.moveTo(x1, lineY - 8);
-        ctx.quadraticCurveTo(midX, controlY, x2, lineY - 8);
-        ctx.strokeStyle = color;
-        ctx.lineWidth = 2.8;
-        ctx.stroke();
-        ctx.setLineDash([]);
-
-        // Ujung panah di titik tujuan
-        const angle = x2 > x1 ? Math.PI / 4 : (3 * Math.PI) / 4;
-        drawArrowHead(x2, lineY - 8, angle, color);
-
-        // Label angka di atas lengkungan
-        const textY = lineY - (arcHeight * 0.58) - 6;
-        ctx.font = 'bold 14px sans-serif';
-        ctx.fillStyle = color;
-        ctx.textAlign = 'center';
-        ctx.fillText(label, midX, textY);
-        ctx.restore();
-    }
-
-    function drawCharacter(val, lineY) {
-        const x = valToX(val);
-        const y = lineY - 22;
-
-        // Lingkaran penanda posisi
-        ctx.beginPath();
-        ctx.arc(x, y, 13, 0, Math.PI * 2);
-        ctx.fillStyle = '#2563eb';
-        ctx.fill();
-        ctx.lineWidth = 2.5;
-        ctx.strokeStyle = '#ffffff';
-        ctx.stroke();
-
-        // Nilai posisi saat ini di dalam lingkaran
-        ctx.fillStyle = '#ffffff';
-        ctx.font = 'bold 11px sans-serif';
-        ctx.textAlign = 'center';
-        ctx.textBaseline = 'middle';
-        const displayVal = Number.isInteger(val) ? val : val.toFixed(1);
-        ctx.fillText(displayVal, x, y);
-        ctx.textBaseline = 'alphabetic';
-    }
-
-    function animateMove(startVal, endVal, color, level, label, onComplete) {
-        if (startVal === endVal) {
-            if (onComplete) onComplete();
-            return;
-        }
-
-        const duration = Math.max(600, Math.abs(endVal - startVal) * 140);
-        const startTime = performance.now();
-
-        function step(now) {
-            const elapsed = now - startTime;
-            const progress = Math.min(elapsed / duration, 1);
-            // Ease-in-out
-            const ease = progress < 0.5
-                ? 2 * progress * progress
-                : 1 - Math.pow(-2 * progress + 2, 2) / 2;
-
-            currentPos = startVal + (endVal - startVal) * ease;
-
-            // Update busur aktif sementara
-            const tempArcs = arcs.filter(a => a.level !== level);
-            tempArcs.push({
-                from: startVal,
-                to: currentPos,
-                color: color,
-                level: level,
-                label: label
-            });
-            arcs = tempArcs;
-
-            drawScene();
-
-            if (progress < 1) {
-                animationId = requestAnimationFrame(step);
-            } else {
-                currentPos = endVal;
-                drawScene();
-                if (onComplete) onComplete();
-            }
-        }
-
-        animationId = requestAnimationFrame(step);
-    }
-
-    function runCalculationAnimation(a, b, isQuiz = false) {
-        if (animationId) cancelAnimationFrame(animationId);
-
-        const sum = a + b;
-        if (sum < MIN_VAL || sum > MAX_VAL) {
-            alert(`Hasil penjumlahan (${sum}) berada di luar rentang garis bilangan (-15 sampai 15). Silakan gunakan angka yang lebih kecil agar terlihat di layar.`);
-            return;
-        }
-
-        currentPos = 0;
-        arcs = [];
-        drawScene();
-
-        if (!isQuiz) {
-            document.getElementById('resultDisplay').textContent = '?';
-        }
-
-        const expBox = document.getElementById('explanationText');
-        const dirA = a > 0 ? `<span class="badge-pos">maju (kanan) ${a} langkah</span>`
-                   : (a < 0 ? `<span class="badge-neg">mundur (kiri) ${Math.abs(a)} langkah</span>`
-                   : `diam di titik 0`);
-
-        expBox.innerHTML = `<strong>Langkah 1:</strong> Mulai dari titik <b>0</b>. Karena bilangan pertama adalah <b>${a}</b>, bergerak ${dirA} menuju titik <b>${a}</b>.`;
-
-        const colorA = a >= 0 ? '#16a34a' : '#dc2626';
-        const labelA = a > 0 ? `+${a}` : `${a}`;
-
-        animateMove(0, a, colorA, 1, labelA, () => {
-            setTimeout(() => {
-                const dirB = b > 0 ? `<span class="badge-pos">maju (kanan) ${b} langkah</span>`
-                           : (b < 0 ? `<span class="badge-neg">mundur (kiri) ${Math.abs(b)} langkah</span>`
-                           : `tidak berpindah tempat`);
-
-                expBox.innerHTML += `<br><strong>Langkah 2:</strong> Dari posisi <b>${a}</b>, ditambah <b>${b < 0 ? '(' + b + ')' : b}</b> berarti bergerak ${dirB}.`;
-
-                const colorB = b >= 0 ? '#16a34a' : '#dc2626';
-                const labelB = b > 0 ? `+${b}` : `${b}`;
-
-                animateMove(a, sum, colorB, 2, labelB, () => {
-                    if (!isQuiz) {
-                        document.getElementById('resultDisplay').textContent = sum;
-                    }
-                    const formattedB = b < 0 ? `(${b})` : b;
-                    expBox.innerHTML += `<br><strong>Kesimpulan:</strong> Posisi akhir berhenti di titik <b>${sum}</b>. Jadi, <b>${a} + ${formattedB} = ${sum}</b>.`;
-                });
-            }, 450);
-        });
-    }
-
-    function startAnimation() {
-        let a = parseInt(document.getElementById('numA').value, 10);
-        let b = parseInt(document.getElementById('numB').value, 10);
-
-        if (isNaN(a) || isNaN(b)) {
-            alert('Mohon masukkan bilangan bulat yang valid pada kedua kotak.');
-            return;
-        }
-
-        // Batasi agar tetap dalam garis bilangan
-        a = Math.max(-15, Math.min(15, a));
-        b = Math.max(-15, Math.min(15, b));
-        document.getElementById('numA').value = a;
-        document.getElementById('numB').value = b;
-
-        runCalculationAnimation(a, b, false);
-    }
-
-    function resetSimulation() {
-        if (animationId) cancelAnimationFrame(animationId);
-        currentPos = 0;
-        arcs = [];
-        document.getElementById('resultDisplay').textContent = '?';
-        document.getElementById('explanationText').innerHTML =
-            'Posisi dikembalikan ke titik <strong>0</strong>. Silakan ubah bilangan dan klik <strong>"Jalankan Animasi"</strong>.';
-        drawScene();
-    }
-
-    function randomizeNumbers() {
-        let a, b;
-        do {
-            a = Math.floor(Math.random() * 19) - 9; // -9 s.d 9
-            b = Math.floor(Math.random() * 19) - 9;
-        } while (a === 0 || b === 0 || (a + b) < -15 || (a + b) > 15);
-
-        document.getElementById('numA').value = a;
-        document.getElementById('numB').value = b;
-        startAnimation();
-    }
-
-    // Mode Switching
-    function switchMode(mode) {
-        currentMode = mode;
-        const buttons = document.querySelectorAll('.tab-btn');
-        buttons.forEach(btn => btn.classList.remove('active'));
-
-        if (mode === 'explore') {
-            buttons[0].classList.add('active');
-            document.getElementById('explorePanel').style.display = 'flex';
-            document.getElementById('quizPanel').style.display = 'none';
-            resetSimulation();
-        } else {
-            buttons[1].classList.add('active');
-            document.getElementById('explorePanel').style.display = 'none';
-            document.getElementById('quizPanel').style.display = 'block';
-            generateQuiz();
-        }
-    }
-
-    // Quiz Logic
-    function generateQuiz() {
-        if (animationId) cancelAnimationFrame(animationId);
-        currentPos = 0;
-        arcs = [];
-        drawScene();
-
-        do {
-            quizA = Math.floor(Math.random() * 19) - 9;
-            quizB = Math.floor(Math.random() * 19) - 9;
-        } while (quizA === 0 || quizB === 0 || (quizA + quizB) < -15 || (quizA + quizB) > 15);
-
-        const formattedB = quizB < 0 ? `(${quizB})` : quizB;
-        document.getElementById('quizQuestionText').textContent = `${quizA} + ${formattedB} = ?`;
-        document.getElementById('quizAnswerInput').value = '';
-        document.getElementById('quizAnswerInput').focus();
-        quizAnswered = false;
-
-        document.getElementById('explanationText').innerHTML =
-            'Hitung hasil penjumlahan di atas, ketik jawabanmu pada kotak, lalu tekan <strong>"Cek & Lihat Animasi"</strong>.';
-    }
-
-    function checkQuizAnswer() {
-        const userAns = parseInt(document.getElementById('quizAnswerInput').value, 10);
-        if (isNaN(userAns)) {
-            alert('Masukkan angka jawabanmu terlebih dahulu!');
-            return;
-        }
-
-        const correctAns = quizA + quizB;
-        if (!quizAnswered) {
-            totalAnswered++;
-            if (userAns === correctAns) {
-                score++;
-            }
-            document.getElementById('scoreVal').textContent = score;
-            document.getElementById('totalVal').textContent = totalAnswered;
-            quizAnswered = true;
-        }
-
-        const formattedB = quizB < 0 ? `(${quizB})` : quizB;
-        document.getElementById('quizQuestionText').textContent = `${quizA} + ${formattedB} = ${correctAns}`;
-
-        runCalculationAnimation(quizA, quizB, true);
-
-        setTimeout(() => {
-            const expBox = document.getElementById('explanationText');
-            if (userAns === correctAns) {
-                expBox.innerHTML = `<div style="color:#16a34a; font-weight:bold; margin-bottom:6px;">🎉 Jawabanmu BENAR (${userAns})!</div>` + expBox.innerHTML;
-            } else {
-                expBox.innerHTML = `<div style="color:#dc2626; font-weight:bold; margin-bottom:6px;">❌ Jawabanmu (${userAns}) kurang tepat. Perhatikan animasi berikut:</div>` + expBox.innerHTML;
-            }
-        }, 100);
-    }
-
-    // Inisialisasi tampilan awal
-    drawScene();
-</script>
-
-</body>
-</html>
+<FollowUp>
+Apakah kode sudah berhasil Anda tempel ke GitHub dan animasi garis bilangannya berjalan lancar? Jika ada fitur matematika lain yang ingin ditambahkan, beri tahu saya.
+</FollowUp>
