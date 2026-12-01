@@ -1,6 +1,3 @@
-Berikut adalah kode index.html lengkap dan utuh (sudah disesuaikan 100% dengan gaya desain dan struktur kelas CSS milik Anda, lengkap dengan animasi garis bilangan serta fitur Mode Latihan Soal).
-Anda tinggal klik ikon Copy di pojok kanan atas kotak kode di bawah ini, lalu tempel (paste) untuk menggantikan seluruh isi file index.html di GitHub Anda:
-html
 <!DOCTYPE html>
 <html lang="id">
 <head>
@@ -63,7 +60,6 @@ html
             font-size: 0.95rem;
         }
 
-        /* Mode Tabs */
         .tabs {
             display: flex;
             justify-content: center;
@@ -89,7 +85,6 @@ html
             color: white;
         }
 
-        /* Control Panel */
         .control-panel {
             background: #f8fafc;
             border: 1px solid #e2e8f0;
@@ -208,7 +203,6 @@ html
             background: #0f766e;
         }
 
-        /* Canvas Area */
         .canvas-wrapper {
             width: 100%;
             overflow-x: auto;
@@ -225,7 +219,6 @@ html
             max-width: 100%;
         }
 
-        /* Step Explanation Box */
         .explanation-box {
             background: #eff6ff;
             border-left: 5px solid var(--primary);
@@ -252,7 +245,6 @@ html
             font-weight: bold;
         }
 
-        /* Quiz Mode Section */
         .quiz-panel {
             display: none;
             background: #fefce8;
@@ -285,7 +277,6 @@ html
             font-size: 1rem;
         }
 
-        /* Legend / Aturan Main */
         .rules-grid {
             display: grid;
             grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
@@ -324,13 +315,11 @@ html
         <p>Media Pembelajaran Interaktif Matematika SMP Kelas VII — Eksplorasi Garis Bilangan</p>
     </header>
 
-    <!-- Navigasi Mode -->
     <div class="tabs">
         <button class="tab-btn active" id="tab-explore" onclick="switchMode('explore')">🔍 Mode Eksplorasi Bebas</button>
         <button class="tab-btn" id="tab-quiz" onclick="switchMode('quiz')">🎯 Mode Latihan Soal</button>
     </div>
 
-    <!-- Panel Mode Eksplorasi -->
     <div class="control-panel" id="explore-panel">
         <div class="equation-builder">
             <div class="num-input-group">
@@ -356,7 +345,6 @@ html
         </div>
     </div>
 
-    <!-- Panel Mode Latihan Soal -->
     <div class="quiz-panel" id="quiz-panel">
         <div class="score-board">Skor Benar: <span id="scoreVal">0</span> / <span id="totalVal">0</span></div>
         <div class="quiz-question" id="quizQuestion">-4 + 6 = ?</div>
@@ -367,279 +355,11 @@ html
         </div>
     </div>
 
-    <!-- Area Garis Bilangan -->
     <div class="canvas-wrapper">
-Gunakan kode dengan hati-hati.
-Masukkan bilangan pertama dan kedua (antara -10 sampai 10), lalu klik ▶ Jalankan Animasi untuk melihat pergerakan di garis bilangan!
-📍 Titik Awal (0)
-Semua perjalanan selalu dimulai dari titik nol (0) pada garis bilangan.
+        <canvas id="numberLineCanvas" width="880" height="250"></canvas>
+    </div>
 
+    <div class="explanation-box" id="explanationBox">
+        Masukkan bilangan pertama dan kedua (antara -10 sampai 10), lalu klik <strong>▶ Jalankan Animasi</strong> untuk melihat pergerakan di garis bilangan!
+    </div>
 
-➡ Bilangan Positif (+)
-Bergerak melangkah ke arah KANAN sesuai nilai angkanya.
-
-
-⬅ Bilangan Negatif (-)
-Bergerak melangkah ke arah KIRI sesuai nilai angkanya.
-
-Media Interaktif Matematika SMP • Eksplorasi Garis Bilangan Bulat
-
-const canvas = document.getElementById('numberLineCanvas');
-const ctx = canvas.getContext('2d');
-const explanationBox = document.getElementById('explanationBox');
-const resultDisplay = document.getElementById('resultDisplay');
-const MIN_NUM = -15;
-const MAX_NUM = 15;
-let animId = null;
-// Variabel Kuis
-let quizA = -4;
-let quizB = 6;
-let score = 0;
-let totalQuestions = 0;
-let quizAnswered = false;
-function getX(val) {
-const padding = 45;
-const usableWidth = canvas.width - padding * 2;
-const step = usableWidth / (MAX_NUM - MIN_NUM);
-return padding + (val - MIN_NUM) * step;
-}
-function drawBaseLine() {
-ctx.clearRect(0, 0, canvas.width, canvas.height);
-const y = 175;
-// Garis utama
-ctx.beginPath();
-ctx.moveTo(20, y);
-ctx.lineTo(canvas.width - 20, y);
-ctx.strokeStyle = '#334155';
-ctx.lineWidth = 3;
-ctx.stroke();
-// Panah ujung kiri & kanan
-ctx.fillStyle = '#334155';
-ctx.beginPath();
-ctx.moveTo(15, y);
-ctx.lineTo(27, y - 6);
-ctx.lineTo(27, y + 6);
-ctx.fill();
-ctx.beginPath();
-ctx.moveTo(canvas.width - 15, y);
-ctx.lineTo(canvas.width - 27, y - 6);
-ctx.lineTo(canvas.width - 27, y + 6);
-ctx.fill();
-// Skala angka
-ctx.textAlign = 'center';
-for (let i = MIN_NUM; i <= MAX_NUM; i++) {
-const x = getX(i);
-ctx.beginPath();
-ctx.moveTo(x, y - (i === 0 ? 12 : 7));
-ctx.lineTo(x, y + (i === 0 ? 12 : 7));
-ctx.strokeStyle = i === 0 ? '#2563eb' : '#64748b';
-ctx.lineWidth = i === 0 ? 3 : 1.5;
-ctx.stroke();
-ctx.font = i === 0 ? 'bold 15px sans-serif' : '13px sans-serif';
-ctx.fillStyle = i < 0 ? '#dc2626' : (i > 0 ? '#16a34a' : '#2563eb');
-ctx.fillText(i, x, y + 28);
-}
-}
-function drawArrow(fromVal, toVal, yLevel, color, label, progress = 1) {
-if (fromVal === toVal) return;
-const startX = getX(fromVal);
-const targetX = getX(toVal);
-const currentX = startX + (targetX - startX) * progress;
-ctx.beginPath();
-ctx.moveTo(startX, yLevel);
-ctx.lineTo(currentX, yLevel);
-ctx.strokeStyle = color;
-ctx.lineWidth = 4;
-ctx.stroke();
-// Garis putus-putus vertikal penanda posisi
-ctx.save();
-ctx.setLineDash([4, 4]);
-ctx.beginPath();
-ctx.moveTo(startX, yLevel);
-ctx.lineTo(startX, 175);
-ctx.strokeStyle = '#94a3b8';
-ctx.lineWidth = 1.5;
-ctx.stroke();
-ctx.restore();
-// Kepala panah
-const dir = toVal > fromVal ? 1 : -1;
-ctx.fillStyle = color;
-ctx.beginPath();
-ctx.moveTo(currentX, yLevel);
-ctx.lineTo(currentX - dir * 10, yLevel - 6);
-ctx.lineTo(currentX - dir * 10, yLevel + 6);
-ctx.fill();
-// Label angka di atas panah
-if (progress > 0.3) {
-ctx.font = 'bold 14px sans-serif';
-ctx.fillStyle = color;
-ctx.textAlign = 'center';
-ctx.fillText(label, (startX + currentX) / 2, yLevel - 10);
-}
-}
-function drawMarker(val, color) {
-const x = getX(val);
-const y = 175;
-ctx.beginPath();
-ctx.arc(x, y, 7, 0, Math.PI * 2);
-ctx.fillStyle = color;
-ctx.fill();
-ctx.strokeStyle = '#ffffff';
-ctx.lineWidth = 2;
-ctx.stroke();
-}
-function formatNumText(n) {
-return n < 0 ? (${n}) : ${n};
-}
-function animateOperation(a, b, callback) {
-if (animId) cancelAnimationFrame(animId);
-const sum = a + b;
-let step = 1;
-let progress = 0;
-const speed = 0.025;
-const colorA = a >= 0 ? '#16a34a' : '#dc2626';
-const colorB = b >= 0 ? '#16a34a' : '#dc2626';
-const dirTextA = a > 0 ? ke <strong>KANAN</strong> sejauh ${a} langkah : (a < 0 ? ke <strong>KIRI</strong> sejauh ${Math.abs(a)} langkah : diam di titik 0);
-const dirTextB = b > 0 ? ke <strong>KANAN</strong> sejauh ${b} langkah : (b < 0 ? ke <strong>KIRI</strong> sejauh ${Math.abs(b)} langkah : diam di posisi ${a});
-explanationBox.innerHTML = <strong>Langkah 1:</strong> Mulai dari <strong>0</strong>, bilangan pertama adalah <span class="${a >= 0 ? 'badge-pos' : 'badge-neg'}">${a}</span>, maka bergerak ${dirTextA}.;
-function frame() {
-drawBaseLine();
-drawMarker(0, '#2563eb');
-if (step === 1) {
-progress += speed;
-if (progress >= 1 || a === 0) {
-progress = 1;
-drawArrow(0, a, 120, colorA, (a > 0 ? +${a} : ${a}), 1);
-drawMarker(a, colorA);
-step = 2;
-progress = 0;
-explanationBox.innerHTML += <br><strong>Langkah 2:</strong> Dari titik <strong>${a}</strong>, ditambah <span class="${b >= 0 ? 'badge-pos' : 'badge-neg'}">${formatNumText(b)}</span>, maka lanjut bergerak ${dirTextB}.;
-} else {
-drawArrow(0, a, 120, colorA, (a > 0 ? +${a} : ${a}), progress);
-}
-animId = requestAnimationFrame(frame);
-} else if (step === 2) {
-drawArrow(0, a, 120, colorA, (a > 0 ? +${a} : ${a}), 1);
-drawMarker(a, colorA);
-progress += speed;
-if (progress >= 1 || b === 0) {
-progress = 1;
-drawArrow(a, sum, 70, colorB, (b > 0 ? +${b} : ${b}), 1);
-drawMarker(sum, '#2563eb');
-explanationBox.innerHTML += <br><strong>Hasil Akhir:</strong> Posisi berhenti tepat di angka <strong>${sum}</strong>. Jadi, <strong>${a} + ${formatNumText(b)} = ${sum}</strong>.;
-if (callback) callback(sum);
-} else {
-drawArrow(a, sum, 70, colorB, (b > 0 ? +${b} : ${b}), progress);
-animId = requestAnimationFrame(frame);
-}
-}
-}
-animId = requestAnimationFrame(frame);
-}
-function startAnimation() {
-let a = parseInt(document.getElementById('numA').value);
-let b = parseInt(document.getElementById('numB').value);
-if (isNaN(a) || isNaN(b)) {
-alert('Masukkan angka yang valid terlebih dahulu!');
-return;
-}
-if (a < -10 || a > 10 || b < -10 || b > 10) {
-alert('Gunakan bilangan antara -10 sampai 10 agar muat di garis bilangan.');
-return;
-}
-resultDisplay.textContent = '?';
-animateOperation(a, b, (sum) => {
-resultDisplay.textContent = sum;
-});
-}
-function randomExample() {
-let a = Math.floor(Math.random() * 17) - 8; // -8 s.d. 8
-let b = Math.floor(Math.random() * 15) - 7; // -7 s.d. 7
-if (a === 0) a = 3;
-if (b === 0) b = -5;
-document.getElementById('numA').value = a;
-document.getElementById('numB').value = b;
-startAnimation();
-}
-function resetCanvas() {
-if (animId) cancelAnimationFrame(animId);
-drawBaseLine();
-drawMarker(0, '#2563eb');
-resultDisplay.textContent = '?';
-explanationBox.innerHTML = 'Garis bilangan telah di-reset. Silakan ubah angka lalu klik ▶ Jalankan Animasi.';
-}
-// Mode Switching
-function switchMode(mode) {
-if (animId) cancelAnimationFrame(animId);
-drawBaseLine();
-drawMarker(0, '#2563eb');
-const explorePanel = document.getElementById('explore-panel');
-const quizPanel = document.getElementById('quiz-panel');
-const tabExplore = document.getElementById('tab-explore');
-const tabQuiz = document.getElementById('tab-quiz');
-if (mode === 'explore') {
-explorePanel.style.display = 'flex';
-quizPanel.style.display = 'none';
-tabExplore.classList.add('active');
-tabQuiz.classList.remove('active');
-resetCanvas();
-} else {
-explorePanel.style.display = 'none';
-quizPanel.style.display = 'block';
-tabExplore.classList.remove('active');
-tabQuiz.classList.add('active');
-generateQuiz();
-}
-}
-// Quiz Logic
-function generateQuiz() {
-if (animId) cancelAnimationFrame(animId);
-drawBaseLine();
-drawMarker(0, '#2563eb');
-quizAnswered = false;
-quizA = Math.floor(Math.random() * 17) - 8;
-quizB = Math.floor(Math.random() * 15) - 7;
-if (quizA === 0) quizA = -3;
-if (quizB === 0) quizB = 5;
-document.getElementById('quizQuestion').textContent = ${quizA} + ${formatNumText(quizB)} = ?;
-const inputAns = document.getElementById('quizAnswer');
-inputAns.value = '';
-inputAns.focus();
-explanationBox.innerHTML = 'Hitung hasil penjumlahan di atas, ketik jawabanmu, lalu klik ✔ Cek Jawaban untuk melihat pembuktian animasinya!';
-}
-function checkQuizAnswer() {
-const userAns = parseInt(document.getElementById('quizAnswer').value);
-if (isNaN(userAns)) {
-alert('Ketik jawaban angkanya terlebih dahulu!');
-return;
-}
-const correctAns = quizA + quizB;
-if (!quizAnswered) {
-totalQuestions++;
-if (userAns === correctAns) score++;
-document.getElementById('scoreVal').textContent = score;
-document.getElementById('totalVal').textContent = totalQuestions;
-quizAnswered = true;
-}
-animateOperation(quizA, quizB, () => {
-if (userAns === correctAns) {
-explanationBox.innerHTML = <span class="badge-pos">🎉 BENAR!</span> Jawabanmu <strong>${userAns}</strong> tepat sekali!<br> + explanationBox.innerHTML;
-} else {
-explanationBox.innerHTML = <span class="badge-neg">❌ KURANG TEPAT</span> Jawabanmu ${userAns}, seharusnya <strong>${correctAns}</strong>.<br> + explanationBox.innerHTML;
-}
-});
-}
-// Inisialisasi awal saat halaman dibuka
-drawBaseLine();
-drawMarker(0, '#2563eb');
-
-### Cara Cepat Memasangnya:
-1. Buka file `index.html` di repositori GitHub Anda, lalu klik ikon **pensil** (*Edit this file*).
-2. Tekan **Ctrl + A** lalu **Delete** untuk menghapus seluruh kode *Daftar Nilai Online* yang lama.
-3. Tempel (**Ctrl + V**) kode di atas.
-4. Klik tombol hijau **Commit changes...** > **Commit changes**.
-5. Tunggu sekitar 1 menit, lalu buka `https://nofalinda23-matematika.github.io/aljabar/?v=4` untuk langsung melihat media pembelajaran bilangan bulatnya.
-
-<FollowUp>
-Apakah kode sudah berhasil Anda tempel ke GitHub dan animasi garis bilangannya berjalan lancar? Jika ada fitur matematika lain yang ingin ditambahkan, beri tahu saya.
-</FollowUp>
