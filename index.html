@@ -1,365 +1,134 @@
 <!DOCTYPE html>
 <html lang="id">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Eksplorasi Penjumlahan Bilangan Bulat - Matematika SMP</title>
-    <style>
-        :root {
-            --primary: #2563eb;
-            --primary-dark: #1d4ed8;
-            --positive: #16a34a;
-            --negative: #dc2626;
-            --neutral: #475569;
-            --bg: #f1f5f9;
-            --card: #ffffff;
-            --text: #1e293b;
-        }
-
-        * {
-            box-sizing: border-box;
-            margin: 0;
-            padding: 0;
-            font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
-        }
-
-        body {
-            background-color: var(--bg);
-            color: var(--text);
-            padding: 20px;
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            min-height: 100vh;
-        }
-
-        .container {
-            max-width: 960px;
-            width: 100%;
-            background: var(--card);
-            border-radius: 16px;
-            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.08);
-            padding: 28px;
-        }
-
-        header {
-            text-align: center;
-            margin-bottom: 24px;
-            border-bottom: 2px solid #e2e8f0;
-            padding-bottom: 16px;
-        }
-
-        header h1 {
-            font-size: 1.75rem;
-            color: var(--primary-dark);
-            margin-bottom: 6px;
-        }
-
-        header p {
-            color: #64748b;
-            font-size: 0.95rem;
-        }
-
-        .tabs {
-            display: flex;
-            justify-content: center;
-            gap: 10px;
-            margin-bottom: 24px;
-            flex-wrap: wrap;
-        }
-
-        .tab-btn {
-            padding: 10px 22px;
-            border: 2px solid var(--primary);
-            background: transparent;
-            color: var(--primary);
-            font-weight: 600;
-            border-radius: 999px;
-            cursor: pointer;
-            transition: all 0.2s;
-            font-size: 0.95rem;
-        }
-
-        .tab-btn.active {
-            background: var(--primary);
-            color: white;
-        }
-
-        .control-panel {
-            background: #f8fafc;
-            border: 1px solid #e2e8f0;
-            border-radius: 12px;
-            padding: 20px;
-            margin-bottom: 24px;
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            gap: 16px;
-        }
-
-        .equation-builder {
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            gap: 14px;
-            flex-wrap: wrap;
-            font-size: 1.8rem;
-            font-weight: bold;
-        }
-
-        .num-input-group {
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-        }
-
-        .num-input-group label {
-            font-size: 0.75rem;
-            text-transform: uppercase;
-            letter-spacing: 0.5px;
-            color: #64748b;
-            margin-bottom: 4px;
-        }
-
-        input[type="number"] {
-            width: 95px;
-            height: 54px;
-            font-size: 1.6rem;
-            font-weight: bold;
-            text-align: center;
-            border: 2px solid #cbd5e1;
-            border-radius: 10px;
-            color: var(--text);
-            transition: border-color 0.2s;
-        }
-
-        input[type="number"]:focus {
-            outline: none;
-            border-color: var(--primary);
-        }
-
-        .result-box {
-            min-width: 95px;
-            height: 54px;
-            padding: 0 14px;
-            background: #e0e7ff;
-            border: 2px solid var(--primary);
-            border-radius: 10px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            color: var(--primary-dark);
-            font-size: 1.6rem;
-        }
-
-        .btn-group {
-            display: flex;
-            gap: 12px;
-            flex-wrap: wrap;
-            justify-content: center;
-        }
-
-        .btn {
-            padding: 11px 22px;
-            border: none;
-            border-radius: 8px;
-            font-size: 1rem;
-            font-weight: 600;
-            cursor: pointer;
-            transition: transform 0.1s, background 0.2s;
-            display: flex;
-            align-items: center;
-            gap: 6px;
-        }
-
-        .btn:active {
-            transform: scale(0.97);
-        }
-
-        .btn-play {
-            background: var(--primary);
-            color: white;
-        }
-
-        .btn-play:hover {
-            background: var(--primary-dark);
-        }
-
-        .btn-reset {
-            background: #e2e8f0;
-            color: var(--text);
-        }
-
-        .btn-reset:hover {
-            background: #cbd5e1;
-        }
-
-        .btn-random {
-            background: #0d9488;
-            color: white;
-        }
-
-        .btn-random:hover {
-            background: #0f766e;
-        }
-
-        .canvas-wrapper {
-            width: 100%;
-            overflow-x: auto;
-            background: #ffffff;
-            border: 2px solid #e2e8f0;
-            border-radius: 12px;
-            padding: 10px;
-            margin-bottom: 20px;
-        }
-
-        canvas {
-            display: block;
-            margin: 0 auto;
-            max-width: 100%;
-        }
-
-        .explanation-box {
-            background: #eff6ff;
-            border-left: 5px solid var(--primary);
-            padding: 16px 20px;
-            border-radius: 8px;
-            font-size: 1.05rem;
-            line-height: 1.6;
-            min-height: 85px;
-        }
-
-        .badge-pos {
-            background: #dcfce7;
-            color: var(--positive);
-            padding: 2px 8px;
-            border-radius: 6px;
-            font-weight: bold;
-        }
-
-        .badge-neg {
-            background: #fee2e2;
-            color: var(--negative);
-            padding: 2px 8px;
-            border-radius: 6px;
-            font-weight: bold;
-        }
-
-        .quiz-panel {
-            display: none;
-            background: #fefce8;
-            border: 1px solid #fef08a;
-            border-radius: 12px;
-            padding: 20px;
-            margin-bottom: 24px;
-            text-align: center;
-        }
-
-        .quiz-question {
-            font-size: 1.8rem;
-            font-weight: bold;
-            margin: 12px 0;
-            color: var(--text);
-        }
-
-        .quiz-controls {
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            gap: 10px;
-            margin-top: 10px;
-            flex-wrap: wrap;
-        }
-
-        .score-board {
-            font-weight: bold;
-            color: #854d0e;
-            font-size: 1rem;
-        }
-
-        .rules-grid {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-            gap: 12px;
-            margin-top: 20px;
-            padding-top: 16px;
-            border-top: 1px solid #e2e8f0;
-            font-size: 0.9rem;
-        }
-
-        .rule-card {
-            background: #f8fafc;
-            padding: 12px;
-            border-radius: 8px;
-            border: 1px solid #e2e8f0;
-        }
-
-        .rule-card strong {
-            display: block;
-            margin-bottom: 4px;
-        }
-
-        footer {
-            margin-top: 20px;
-            font-size: 0.85rem;
-            color: #64748b;
-            text-align: center;
-        }
-    </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Eksplorasi Penjumlahan Bilangan Bulat - Matematika SMP</title>
+<style>
+  :root { --primary:#2563eb; --primary-dark:#1d4ed8; --pos:#16a34a; --neg:#dc2626; --bg:#f1f5f9; --text:#1e293b; }
+  * { box-sizing:border-box; margin:0; padding:0; font-family:'Segoe UI',system-ui,sans-serif; }
+  body { background:var(--bg); color:var(--text); padding:20px; display:flex; flex-direction:column; align-items:center; min-height:100vh; }
+  .container { max-width:960px; width:100%; background:#fff; border-radius:16px; box-shadow:0 10px 25px rgba(0,0,0,.08); padding:28px; }
+  header { text-align:center; margin-bottom:24px; border-bottom:2px solid #e2e8f0; padding-bottom:16px; }
+  header h1 { font-size:1.75rem; color:var(--primary-dark); margin-bottom:6px; }
+  header p { color:#64748b; font-size:.95rem; }
+  .tabs { display:flex; justify-content:center; gap:10px; margin-bottom:24px; flex-wrap:wrap; }
+  .tab-btn { padding:10px 22px; border:2px solid var(--primary); background:transparent; color:var(--primary); font-weight:600; border-radius:999px; cursor:pointer; font-size:.95rem; }
+  .tab-btn.active { background:var(--primary); color:#fff; }
+  .control-panel { background:#f8fafc; border:1px solid #e2e8f0; border-radius:12px; padding:20px; margin-bottom:24px; display:flex; flex-direction:column; align-items:center; gap:16px; }
+  .equation-builder { display:flex; align-items:center; justify-content:center; gap:14px; flex-wrap:wrap; font-size:1.8rem; font-weight:bold; }
+  .num-input-group { display:flex; flex-direction:column; align-items:center; }
+  .num-input-group label { font-size:.75rem; text-transform:uppercase; color:#64748b; margin-bottom:4px; }
+  input[type="number"] { width:95px; height:54px; font-size:1.6rem; font-weight:bold; text-align:center; border:2px solid #cbd5e1; border-radius:10px; color:var(--text); }
+  .result-box { min-width:95px; height:54px; padding:0 14px; background:#e0e7ff; border:2px solid var(--primary); border-radius:10px; display:flex; align-items:center; justify-content:center; color:var(--primary-dark); font-size:1.6rem; }
+  .btn-group { display:flex; gap:12px; flex-wrap:wrap; justify-content:center; }
+  .btn { padding:11px 22px; border:none; border-radius:8px; font-size:1rem; font-weight:600; cursor:pointer; }
+  .btn-play { background:var(--primary); color:#fff; }
+  .btn-reset { background:#e2e8f0; color:var(--text); }
+  .btn-random { background:#0d9488; color:#fff; }
+  .canvas-wrapper { width:100%; overflow-x:auto; background:#fff; border:2px solid #e2e8f0; border-radius:12px; padding:10px; margin-bottom:20px; }
+  canvas { display:block; margin:0 auto; max-width:100%; }
+  .explanation-box { background:#eff6ff; border-left:5px solid var(--primary); padding:16px 20px; border-radius:8px; font-size:1.05rem; line-height:1.6; min-height:85px; }
+  .badge-pos { background:#dcfce7; color:var(--pos); padding:2px 8px; border-radius:6px; font-weight:bold; }
+  .badge-neg { background:#fee2e2; color:var(--neg); padding:2px 8px; border-radius:6px; font-weight:bold; }
+  .quiz-panel { display:none; background:#fefce8; border:1px solid #fef08a; border-radius:12px; padding:20px; margin-bottom:24px; text-align:center; }
+  .quiz-question { font-size:1.8rem; font-weight:bold; margin:12px 0; }
+  .quiz-controls { display:flex; justify-content:center; align-items:center; gap:10px; margin-top:10px; flex-wrap:wrap; }
+  .score-board { font-weight:bold; color:#854d0e; }
+  .rules-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(220px,1fr)); gap:12px; margin-top:20px; padding-top:16px; border-top:1px solid #e2e8f0; font-size:.9rem; }
+  .rule-card { background:#f8fafc; padding:12px; border-radius:8px; border:1px solid #e2e8f0; }
+  .rule-card strong { display:block; margin-bottom:4px; }
+</style>
 </head>
 <body>
-
 <div class="container">
-    <header>
-        <h1>🧮 Animasi Penjumlahan Bilangan Bulat</h1>
-        <p>Media Pembelajaran Interaktif Matematika SMP Kelas VII — Eksplorasi Garis Bilangan</p>
-    </header>
-
-    <div class="tabs">
-        <button class="tab-btn active" id="tab-explore" onclick="switchMode('explore')">🔍 Mode Eksplorasi Bebas</button>
-        <button class="tab-btn" id="tab-quiz" onclick="switchMode('quiz')">🎯 Mode Latihan Soal</button>
+  <header>
+    <h1>🧮 Animasi Penjumlahan Bilangan Bulat</h1>
+    <p>Media Pembelajaran Interaktif Matematika SMP Kelas VII — Eksplorasi Garis Bilangan</p>
+  </header>
+  <div class="tabs">
+    <button class="tab-btn active" id="tab-explore" onclick="switchMode('explore')">🔍 Mode Eksplorasi Bebas</button>
+    <button class="tab-btn" id="tab-quiz" onclick="switchMode('quiz')">🎯 Mode Latihan Soal</button>
+  </div>
+  <div class="control-panel" id="explore-panel">
+    <div class="equation-builder">
+      <div class="num-input-group"><label for="numA">Bilangan Pertama (a)</label><input type="number" id="numA" value="-3" min="-10" max="10"></div>
+      <span>+</span>
+      <div class="num-input-group"><label for="numB">Bilangan Kedua (b)</label><input type="number" id="numB" value="7" min="-10" max="10"></div>
+      <span>=</span>
+      <div class="num-input-group"><label>Hasil</label><div class="result-box" id="resultDisplay">?</div></div>
     </div>
-
-    <div class="control-panel" id="explore-panel">
-        <div class="equation-builder">
-            <div class="num-input-group">
-                <label for="numA">Bilangan Pertama (a)</label>
-                <input type="number" id="numA" value="-3" min="-10" max="10">
-            </div>
-            <span>+</span>
-            <div class="num-input-group">
-                <label for="numB">Bilangan Kedua (b)</label>
-                <input type="number" id="numB" value="7" min="-10" max="10">
-            </div>
-            <span>=</span>
-            <div class="num-input-group">
-                <label>Hasil</label>
-                <div class="result-box" id="resultDisplay">?</div>
-            </div>
-        </div>
-
-        <div class="btn-group">
-            <button class="btn btn-play" onclick="startAnimation()">▶ Jalankan Animasi</button>
-            <button class="btn btn-random" onclick="randomExample()">🎲 Acak Angka</button>
-            <button class="btn btn-reset" onclick="resetCanvas()">↺ Reset</button>
-        </div>
+    <div class="btn-group">
+      <button class="btn btn-play" onclick="startAnimation()">▶ Jalankan Animasi</button>
+      <button class="btn btn-random" onclick="randomExample()">🎲 Acak Angka</button>
+      <button class="btn btn-reset" onclick="resetCanvas()">↺ Reset</button>
     </div>
-
-    <div class="quiz-panel" id="quiz-panel">
-        <div class="score-board">Skor Benar: <span id="scoreVal">0</span> / <span id="totalVal">0</span></div>
-        <div class="quiz-question" id="quizQuestion">-4 + 6 = ?</div>
-        <div class="quiz-controls">
-            <input type="number" id="quizAnswer" placeholder="?" min="-25" max="25">
-            <button class="btn btn-play" onclick="checkQuizAnswer()">✔ Cek Jawaban</button>
-            <button class="btn btn-random" onclick="generateQuiz()">➡ Soal Berikutnya</button>
-        </div>
+  </div>
+  <div class="quiz-panel" id="quiz-panel">
+    <div class="score-board">Skor Benar: <span id="scoreVal">0</span> / <span id="totalVal">0</span></div>
+    <div class="quiz-question" id="quizQuestion">-4 + 6 = ?</div>
+    <div class="quiz-controls">
+      <input type="number" id="quizAnswer" placeholder="?" min="-25" max="25">
+      <button class="btn btn-play" onclick="checkQuizAnswer()">✔ Cek Jawaban</button>
+      <button class="btn btn-random" onclick="generateQuiz()">➡ Soal Berikutnya</button>
     </div>
-
-    <div class="canvas-wrapper">
-        <canvas id="numberLineCanvas" width="880" height="250"></canvas>
-    </div>
-
-    <div class="explanation-box" id="explanationBox">
-        Masukkan bilangan pertama dan kedua (antara -10 sampai 10), lalu klik <strong>▶ Jalankan Animasi</strong> untuk melihat pergerakan di garis bilangan!
-    </div>
-
+  </div>
+  <div class="canvas-wrapper"><canvas id="numberLineCanvas" width="880" height="240"></canvas></div>
+  <div class="explanation-box" id="explanationBox">Masukkan bilangan pertama dan kedua (-10 s.d. 10), lalu klik <strong>▶ Jalankan Animasi</strong>!</div>
+  <div class="rules-grid">
+    <div class="rule-card"><strong>📍 Titik Awal (0)</strong>Perjalanan selalu dimulai dari titik nol (0).</div>
+    <div class="rule-card"><strong style="color:var(--pos)">➡ Bilangan Positif (+)</strong>Melangkah ke arah <strong>KANAN</strong> sesuai nilainya.</div>
+    <div class="rule-card"><strong style="color:var(--neg)">⬅ Bilangan Negatif (-)</strong>Melangkah ke arah <strong>KIRI</strong> sesuai nilainya.</div>
+  </div>
+</div>
+<script>
+const canvas=document.getElementById('numberLineCanvas'),ctx=canvas.getContext('2d'),expBox=document.getElementById('explanationBox'),resDisp=document.getElementById('resultDisplay');
+const MIN=-15,MAX=15; let animId=null,qA=-4,qB=6,score=0,total=0,answered=false;
+const getX=v=>45+(v-MIN)*((canvas.width-90)/(MAX-MIN));
+function drawLine(){
+  ctx.clearRect(0,0,canvas.width,canvas.height); const y=170;
+  ctx.beginPath(); ctx.moveTo(20,y); ctx.lineTo(canvas.width-20,y); ctx.strokeStyle='#334155'; ctx.lineWidth=3; ctx.stroke();
+  ctx.textAlign='center';
+  for(let i=MIN;i<=MAX;i++){
+    const x=getX(i); ctx.beginPath(); ctx.moveTo(x,y-(i===0?12:7)); ctx.lineTo(x,y+(i===0?12:7));
+    ctx.strokeStyle=i===0?'#2563eb':'#64748b'; ctx.lineWidth=i===0?3:1.5; ctx.stroke();
+    ctx.font=i===0?'bold 15px sans-serif':'13px sans-serif';
+    ctx.fillStyle=i<0?'#dc2626':(i>0?'#16a34a':'#2563eb'); ctx.fillText(i,x,y+28);
+  }
+}
+function drawArrow(f,t,y,col,lbl,p=1){
+  if(f===t)return; const sx=getX(f),tx=getX(t),cx=sx+(tx-sx)*p,d=t>f?1:-1;
+  ctx.beginPath(); ctx.moveTo(sx,y); ctx.lineTo(cx,y); ctx.strokeStyle=col; ctx.lineWidth=4; ctx.stroke();
+  ctx.save(); ctx.setLineDash([4,4]); ctx.beginPath(); ctx.moveTo(sx,y); ctx.lineTo(sx,170); ctx.strokeStyle='#94a3b8'; ctx.lineWidth=1.5; ctx.stroke(); ctx.restore();
+  ctx.fillStyle=col; ctx.beginPath(); ctx.moveTo(cx,y); ctx.lineTo(cx-d*10,y-6); ctx.lineTo(cx-d*10,y+6); ctx.fill();
+  if(p>.3){ctx.font='bold 14px sans-serif';ctx.fillText(lbl,(sx+cx)/2,y-10);}
+}
+function drawDot(v,col){const x=getX(v);ctx.beginPath();ctx.arc(x,170,7,0,Math.PI*2);ctx.fillStyle=col;ctx.fill();ctx.strokeStyle='#fff';ctx.lineWidth=2;ctx.stroke();}
+const fmt=n=>n<0?`(${n})`:`${n}`;
+function animateOp(a,b,cb){
+  if(animId)cancelAnimationFrame(animId); const sum=a+b; let step=1,p=0;
+  const cA=a>=0?'#16a34a':'#dc2626',cB=b>=0?'#16a34a':'#dc2626';
+  expBox.innerHTML=`<strong>Langkah 1:</strong> Mulai dari <strong>0</strong>, bergerak ke ${a>=0?'<strong>KANAN</strong>':'<strong>KIRI</strong>'} sejauh ${Math.abs(a)} langkah menuju <strong>${a}</strong>.`;
+  function frame(){
+    drawLine(); drawDot(0,'#2563eb');
+    if(step===1){
+      p+=0.03; if(p>=1||a===0){p=1;step=2;p=0;expBox.innerHTML+=`<br><strong>Langkah 2:</strong> Dari <strong>${a}</strong>, ditambah ${fmt(b)}, lanjut ke ${b>=0?'<strong>KANAN</strong>':'<strong>KIRI</strong>'} sejauh ${Math.abs(b)} langkah.`;}
+      drawArrow(0,a,115,cA,a>0?`+${a}`:`${a}`,step===2?1:p); if(step===2)drawDot(a,cA); animId=requestAnimationFrame(frame);
+    }else{
+      drawArrow(0,a,115,cA,a>0?`+${a}`:`${a}`,1); drawDot(a,cA); p+=0.03;
+      if(p>=1||b===0){drawArrow(a,sum,65,cB,b>0?`+${b}`:`${b}`,1);drawDot(sum,'#2563eb');expBox.innerHTML+=`<br><strong>Hasil Akhir:</strong> Berhenti di <strong>${sum}</strong>. Jadi, <strong>${a} + ${fmt(b)} = ${sum}</strong>.`;if(cb)cb(sum);}
+      else{drawArrow(a,sum,65,cB,b>0?`+${b}`:`${b}`,p);animId=requestAnimationFrame(frame);}
+    }
+  }
+  animId=requestAnimationFrame(frame);
+}
+function startAnimation(){
+  const a=parseInt(document.getElementById('numA').value),b=parseInt(document.getElementById('numB').value);
+  if(isNaN(a)||isNaN(b)||a<-10||a>10||b<-10||b>10){alert('Masukkan angka antara -10 sampai 10!');return;}
+  resDisp.textContent='?'; animateOp(a,b,s=>resDisp.textContent=s);
+}
+function randomExample(){
+  document.getElementById('numA').value=Math.floor(Math.random()*17)-8||3;
+  document.getElementById('numB').value=Math.floor(Math.random()*15)-7||-5;
+  startAnimation();
+}
