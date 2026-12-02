@@ -13,7 +13,7 @@
   header h1 { font-size:1.75rem; color:var(--primary-dark); margin-bottom:6px; }
   header p { color:#64748b; font-size:.95rem; }
   .tabs { display:flex; justify-content:center; gap:10px; margin-bottom:24px; flex-wrap:wrap; }
-  .tab-btn { padding:10px 22px; border:2px solid var(--primary); background:transparent; color:var(--primary); font-weight:600; border-radius:999px; cursor:pointer; font-size:.95rem; }
+  .tab-btn { padding:10px 22px; border:2px solid var(--primary); background:transparent; color:var(--primary); font-weight:600; border-radius:999px; cursor:pointer; font-size:.95rem; transition:0.2s; }
   .tab-btn.active { background:var(--primary); color:#fff; }
   .control-panel { background:#f8fafc; border:1px solid #e2e8f0; border-radius:12px; padding:20px; margin-bottom:24px; display:flex; flex-direction:column; align-items:center; gap:16px; }
   .equation-builder { display:flex; align-items:center; justify-content:center; gap:14px; flex-wrap:wrap; font-size:1.8rem; font-weight:bold; }
@@ -22,15 +22,14 @@
   input[type="number"] { width:95px; height:54px; font-size:1.6rem; font-weight:bold; text-align:center; border:2px solid #cbd5e1; border-radius:10px; color:var(--text); }
   .result-box { min-width:95px; height:54px; padding:0 14px; background:#e0e7ff; border:2px solid var(--primary); border-radius:10px; display:flex; align-items:center; justify-content:center; color:var(--primary-dark); font-size:1.6rem; }
   .btn-group { display:flex; gap:12px; flex-wrap:wrap; justify-content:center; }
-  .btn { padding:11px 22px; border:none; border-radius:8px; font-size:1rem; font-weight:600; cursor:pointer; }
+  .btn { padding:11px 22px; border:none; border-radius:8px; font-size:1rem; font-weight:600; cursor:pointer; transition:0.2s; }
+  .btn:hover { opacity:0.9; }
   .btn-play { background:var(--primary); color:#fff; }
   .btn-reset { background:#e2e8f0; color:var(--text); }
   .btn-random { background:#0d9488; color:#fff; }
   .canvas-wrapper { width:100%; overflow-x:auto; background:#fff; border:2px solid #e2e8f0; border-radius:12px; padding:10px; margin-bottom:20px; }
   canvas { display:block; margin:0 auto; max-width:100%; }
   .explanation-box { background:#eff6ff; border-left:5px solid var(--primary); padding:16px 20px; border-radius:8px; font-size:1.05rem; line-height:1.6; min-height:85px; }
-  .badge-pos { background:#dcfce7; color:var(--pos); padding:2px 8px; border-radius:6px; font-weight:bold; }
-  .badge-neg { background:#fee2e2; color:var(--neg); padding:2px 8px; border-radius:6px; font-weight:bold; }
   .quiz-panel { display:none; background:#fefce8; border:1px solid #fef08a; border-radius:12px; padding:20px; margin-bottom:24px; text-align:center; }
   .quiz-question { font-size:1.8rem; font-weight:bold; margin:12px 0; }
   .quiz-controls { display:flex; justify-content:center; align-items:center; gap:10px; margin-top:10px; flex-wrap:wrap; }
@@ -81,54 +80,203 @@
     <div class="rule-card"><strong style="color:var(--neg)">⬅ Bilangan Negatif (-)</strong>Melangkah ke arah <strong>KIRI</strong> sesuai nilainya.</div>
   </div>
 </div>
+
 <script>
-const canvas=document.getElementById('numberLineCanvas'),ctx=canvas.getContext('2d'),expBox=document.getElementById('explanationBox'),resDisp=document.getElementById('resultDisplay');
-const MIN=-15,MAX=15; let animId=null,qA=-4,qB=6,score=0,total=0,answered=false;
-const getX=v=>45+(v-MIN)*((canvas.width-90)/(MAX-MIN));
-function drawLine(){
-  ctx.clearRect(0,0,canvas.width,canvas.height); const y=170;
-  ctx.beginPath(); ctx.moveTo(20,y); ctx.lineTo(canvas.width-20,y); ctx.strokeStyle='#334155'; ctx.lineWidth=3; ctx.stroke();
-  ctx.textAlign='center';
-  for(let i=MIN;i<=MAX;i++){
-    const x=getX(i); ctx.beginPath(); ctx.moveTo(x,y-(i===0?12:7)); ctx.lineTo(x,y+(i===0?12:7));
-    ctx.strokeStyle=i===0?'#2563eb':'#64748b'; ctx.lineWidth=i===0?3:1.5; ctx.stroke();
-    ctx.font=i===0?'bold 15px sans-serif':'13px sans-serif';
-    ctx.fillStyle=i<0?'#dc2626':(i>0?'#16a34a':'#2563eb'); ctx.fillText(i,x,y+28);
+const canvas = document.getElementById('numberLineCanvas'),
+      ctx = canvas.getContext('2d'),
+      expBox = document.getElementById('explanationBox'),
+      resDisp = document.getElementById('resultDisplay');
+const MIN = -15, MAX = 15;
+let animId = null, qA = -4, qB = 6, score = 0, total = 0, answered = false;
+
+const getX = v => 45 + (v - MIN) * ((canvas.width - 90) / (MAX - MIN));
+
+function drawLine() {
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+  const y = 170;
+  ctx.beginPath();
+  ctx.moveTo(20, y);
+  ctx.lineTo(canvas.width - 20, y);
+  ctx.strokeStyle = '#334155';
+  ctx.lineWidth = 3;
+  ctx.stroke();
+
+  ctx.textAlign = 'center';
+  for (let i = MIN; i <= MAX; i++) {
+    const x = getX(i);
+    ctx.beginPath();
+    ctx.moveTo(x, y - (i === 0 ? 12 : 7));
+    ctx.lineTo(x, y + (i === 0 ? 12 : 7));
+    ctx.strokeStyle = i === 0 ? '#2563eb' : '#64748b';
+    ctx.lineWidth = i === 0 ? 3 : 1.5;
+    ctx.stroke();
+
+    ctx.font = i === 0 ? 'bold 15px sans-serif' : '13px sans-serif';
+    ctx.fillStyle = i < 0 ? '#dc2626' : (i > 0 ? '#16a34a' : '#2563eb');
+    ctx.fillText(i, x, y + 28);
   }
 }
-function drawArrow(f,t,y,col,lbl,p=1){
-  if(f===t)return; const sx=getX(f),tx=getX(t),cx=sx+(tx-sx)*p,d=t>f?1:-1;
-  ctx.beginPath(); ctx.moveTo(sx,y); ctx.lineTo(cx,y); ctx.strokeStyle=col; ctx.lineWidth=4; ctx.stroke();
-  ctx.save(); ctx.setLineDash([4,4]); ctx.beginPath(); ctx.moveTo(sx,y); ctx.lineTo(sx,170); ctx.strokeStyle='#94a3b8'; ctx.lineWidth=1.5; ctx.stroke(); ctx.restore();
-  ctx.fillStyle=col; ctx.beginPath(); ctx.moveTo(cx,y); ctx.lineTo(cx-d*10,y-6); ctx.lineTo(cx-d*10,y+6); ctx.fill();
-  if(p>.3){ctx.font='bold 14px sans-serif';ctx.fillText(lbl,(sx+cx)/2,y-10);}
+
+function drawArrow(f, t, y, col, lbl, p = 1) {
+  if (f === t) return;
+  const sx = getX(f), tx = getX(t), cx = sx + (tx - sx) * p, d = t > f ? 1 : -1;
+  ctx.beginPath();
+  ctx.moveTo(sx, y);
+  ctx.lineTo(cx, y);
+  ctx.strokeStyle = col;
+  ctx.lineWidth = 4;
+  ctx.stroke();
+
+  ctx.save();
+  ctx.setLineDash([4, 4]);
+  ctx.beginPath();
+  ctx.moveTo(sx, y);
+  ctx.lineTo(sx, 170);
+  ctx.strokeStyle = '#94a3b8';
+  ctx.lineWidth = 1.5;
+  ctx.stroke();
+  ctx.restore();
+
+  ctx.fillStyle = col;
+  ctx.beginPath();
+  ctx.moveTo(cx, y);
+  ctx.lineTo(cx - d * 10, y - 6);
+  ctx.lineTo(cx - d * 10, y + 6);
+  ctx.fill();
+
+  if (p > 0.3) {
+    ctx.font = 'bold 14px sans-serif';
+    ctx.fillText(lbl, (sx + cx) / 2, y - 10);
+  }
 }
-function drawDot(v,col){const x=getX(v);ctx.beginPath();ctx.arc(x,170,7,0,Math.PI*2);ctx.fillStyle=col;ctx.fill();ctx.strokeStyle='#fff';ctx.lineWidth=2;ctx.stroke();}
-const fmt=n=>n<0?`(${n})`:`${n}`;
-function animateOp(a,b,cb){
-  if(animId)cancelAnimationFrame(animId); const sum=a+b; let step=1,p=0;
-  const cA=a>=0?'#16a34a':'#dc2626',cB=b>=0?'#16a34a':'#dc2626';
-  expBox.innerHTML=`<strong>Langkah 1:</strong> Mulai dari <strong>0</strong>, bergerak ke ${a>=0?'<strong>KANAN</strong>':'<strong>KIRI</strong>'} sejauh ${Math.abs(a)} langkah menuju <strong>${a}</strong>.`;
-  function frame(){
-    drawLine(); drawDot(0,'#2563eb');
-    if(step===1){
-      p+=0.03; if(p>=1||a===0){p=1;step=2;p=0;expBox.innerHTML+=`<br><strong>Langkah 2:</strong> Dari <strong>${a}</strong>, ditambah ${fmt(b)}, lanjut ke ${b>=0?'<strong>KANAN</strong>':'<strong>KIRI</strong>'} sejauh ${Math.abs(b)} langkah.`;}
-      drawArrow(0,a,115,cA,a>0?`+${a}`:`${a}`,step===2?1:p); if(step===2)drawDot(a,cA); animId=requestAnimationFrame(frame);
-    }else{
-      drawArrow(0,a,115,cA,a>0?`+${a}`:`${a}`,1); drawDot(a,cA); p+=0.03;
-      if(p>=1||b===0){drawArrow(a,sum,65,cB,b>0?`+${b}`:`${b}`,1);drawDot(sum,'#2563eb');expBox.innerHTML+=`<br><strong>Hasil Akhir:</strong> Berhenti di <strong>${sum}</strong>. Jadi, <strong>${a} + ${fmt(b)} = ${sum}</strong>.`;if(cb)cb(sum);}
-      else{drawArrow(a,sum,65,cB,b>0?`+${b}`:`${b}`,p);animId=requestAnimationFrame(frame);}
+
+function drawDot(v, col) {
+  const x = getX(v);
+  ctx.beginPath();
+  ctx.arc(x, 170, 7, 0, Math.PI * 2);
+  ctx.fillStyle = col;
+  ctx.fill();
+  ctx.strokeStyle = '#fff';
+  ctx.lineWidth = 2;
+  ctx.stroke();
+}
+
+const fmt = n => n < 0 ? `(${n})` : `${n}`;
+
+function animateOp(a, b, cb) {
+  if (animId) cancelAnimationFrame(animId);
+  const sum = a + b;
+  let step = 1, p = 0;
+  const cA = a >= 0 ? '#16a34a' : '#dc2626', cB = b >= 0 ? '#16a34a' : '#dc2626';
+  expBox.innerHTML = `<strong>Langkah 1:</strong> Mulai dari <strong>0</strong>, bergerak ke ${a >= 0 ? '<strong>KANAN</strong>' : '<strong>KIRI</strong>'} sejauh ${Math.abs(a)} langkah menuju <strong>${a}</strong>.`;
+
+  function frame() {
+    drawLine();
+    drawDot(0, '#2563eb');
+    if (step === 1) {
+      p += 0.03;
+      if (p >= 1 || a === 0) {
+        p = 1;
+        step = 2;
+        p = 0;
+        expBox.innerHTML += `<br><strong>Langkah 2:</strong> Dari <strong>${a}</strong>, ditambah ${fmt(b)}, lanjut ke ${b >= 0 ? '<strong>KANAN</strong>' : '<strong>KIRI</strong>'} sejauh ${Math.abs(b)} langkah.`;
+      }
+      drawArrow(0, a, 115, cA, a > 0 ? `+${a}` : `${a}`, step === 2 ? 1 : p);
+      if (step === 2) drawDot(a, cA);
+      animId = requestAnimationFrame(frame);
+    } else {
+      drawArrow(0, a, 115, cA, a > 0 ? `+${a}` : `${a}`, 1);
+      drawDot(a, cA);
+      p += 0.03;
+      if (p >= 1 || b === 0) {
+        drawArrow(a, sum, 65, cB, b > 0 ? `+${b}` : `${b}`, 1);
+        drawDot(sum, '#2563eb');
+        expBox.innerHTML += `<br><strong>Hasil Akhir:</strong> Berhenti di <strong>${sum}</strong>. Jadi, <strong>${a} + ${fmt(b)} = ${sum}</strong>.`;
+        if (cb) cb(sum);
+      } else {
+        drawArrow(a, sum, 65, cB, b > 0 ? `+${b}` : `${b}`, p);
+        animId = requestAnimationFrame(frame);
+      }
     }
   }
-  animId=requestAnimationFrame(frame);
+  animId = requestAnimationFrame(frame);
 }
-function startAnimation(){
-  const a=parseInt(document.getElementById('numA').value),b=parseInt(document.getElementById('numB').value);
-  if(isNaN(a)||isNaN(b)||a<-10||a>10||b<-10||b>10){alert('Masukkan angka antara -10 sampai 10!');return;}
-  resDisp.textContent='?'; animateOp(a,b,s=>resDisp.textContent=s);
+
+function startAnimation() {
+  const a = parseInt(document.getElementById('numA').value),
+        b = parseInt(document.getElementById('numB').value);
+  if (isNaN(a) || isNaN(b) || a < -10 || a > 10 || b < -10 || b > 10) {
+    alert('Masukkan angka antara -10 sampai 10!');
+    return;
+  }
+  resDisp.textContent = '?';
+  animateOp(a, b, s => resDisp.textContent = s);
 }
-function randomExample(){
-  document.getElementById('numA').value=Math.floor(Math.random()*17)-8||3;
-  document.getElementById('numB').value=Math.floor(Math.random()*15)-7||-5;
+
+function randomExample() {
+  document.getElementById('numA').value = Math.floor(Math.random() * 17) - 8 || 3;
+  document.getElementById('numB').value = Math.floor(Math.random() * 15) - 7 || -5;
   startAnimation();
 }
+
+function resetCanvas() {
+  if (animId) cancelAnimationFrame(animId);
+  resDisp.textContent = '?';
+  drawLine();
+  drawDot(0, '#2563eb');
+  expBox.innerHTML = 'Masukkan bilangan pertama dan kedua (-10 s.d. 10), lalu klik <strong>▶ Jalankan Animasi</strong>!';
+}
+
+function switchMode(mode) {
+  if (animId) cancelAnimationFrame(animId);
+  document.getElementById('tab-explore').classList.toggle('active', mode === 'explore');
+  document.getElementById('tab-quiz').classList.toggle('active', mode === 'quiz');
+  document.getElementById('explore-panel').style.display = mode === 'explore' ? 'flex' : 'none';
+  document.getElementById('quiz-panel').style.display = mode === 'quiz' ? 'block' : 'none';
+  if (mode === 'explore') {
+    resetCanvas();
+  } else {
+    generateQuiz();
+  }
+}
+
+function generateQuiz() {
+  qA = Math.floor(Math.random() * 17) - 8;
+  qB = Math.floor(Math.random() * 15) - 7;
+  if (qA === 0) qA = -4;
+  if (qB === 0) qB = 6;
+  answered = false;
+  document.getElementById('quizQuestion').textContent = `${qA} + ${fmt(qB)} = ?`;
+  document.getElementById('quizAnswer').value = '';
+  drawLine();
+  drawDot(0, '#2563eb');
+  expBox.innerHTML = 'Hitung hasil penjumlahan di atas, ketik jawabanmu, lalu klik <strong>✔ Cek Jawaban</strong>!';
+}
+
+function checkQuizAnswer() {
+  const userAns = parseInt(document.getElementById('quizAnswer').value);
+  if (isNaN(userAns)) {
+    alert('Ketik jawaban angkanya terlebih dahulu!');
+    return;
+  }
+  const correct = qA + qB;
+  if (!answered) {
+    total++;
+    if (userAns === correct) score++;
+    answered = true;
+    document.getElementById('scoreVal').textContent = score;
+    document.getElementById('totalVal').textContent = total;
+  }
+  const statusMsg = userAns === correct
+    ? `<span style="color:#16a34a;font-weight:bold;">🎉 Tepat sekali!</span> `
+    : `<span style="color:#dc2626;font-weight:bold;">❌ Kurang tepat (jawabanmu ${userAns}).</span> `;
+  animateOp(qA, qB, () => {
+    expBox.innerHTML = statusMsg + expBox.innerHTML;
+  });
+}
+
+// Gambar garis bilangan saat halaman pertama kali dimuat
+window.onload = resetCanvas;
+</script>
+</body>
+</html>
